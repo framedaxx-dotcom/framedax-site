@@ -1,0 +1,259 @@
+/* ==========================================================================
+   framedax — dark mode + theme switch (shared by every page)
+   Light mode is the default design. Everything below `html.dark` flips it:
+   page → near-black, ink → off-white, and the "inverted" pieces (nav pill,
+   solid buttons, the talk card…) flip too, so the look stays the same idea.
+   Video frames, the viewer and the toast stay dark in both modes.
+   ========================================================================== */
+
+/* ---------- Theme switch (both modes) ---------- */
+.tt-btn, .tt-pill { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.tt-btn { position: relative; width: 40px; height: 40px; border-radius: 50%; color: #a8a8a8; transition: color .3s, background .3s, transform .5s var(--ease-out); }
+.tt-btn:hover { color: #fff; background: rgba(255, 255, 255, .1); }
+.tt-btn:focus-visible { outline: 1px solid #fff; outline-offset: 2px; }
+.tt-ic { position: absolute; display: grid; place-items: center; transition: transform .6s var(--ease-out), opacity .35s; }
+.tt-ic svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tt-moon svg { fill: currentColor; stroke: none; width: 15px; height: 15px; }
+/* light mode shows the moon (→ go dark); dark mode shows the sun (→ go light) */
+.tt-sun { opacity: 0; transform: rotate(-90deg) scale(.5); }
+.dark .tt-sun { opacity: 1; transform: none; }
+.dark .tt-moon { opacity: 0; transform: rotate(90deg) scale(.5); }
+@media (hover: hover) { .tt-btn:hover { transform: scale(1.08); } }
+@media (max-width: 760px) { .tt-btn { display: none; } }
+
+/* Desktop: floating round button, top-left of the page (outside the nav) */
+.tt-float {
+  position: absolute; top: 26px; left: var(--pad); z-index: 121;
+  width: 46px; height: 46px; color: #444;
+  background: rgba(255, 255, 255, .7); border: 1px solid var(--line);
+  animation: fade var(--appear) var(--ease) both .3s;
+}
+.tt-float:hover { color: var(--ink); background: #fff; border-color: rgba(0, 0, 0, .35); }
+.tt-float:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
+html.dark .tt-float { color: #bdbdbd; background: rgba(255, 255, 255, .04); }
+html.dark .tt-float:hover { color: #fff; background: #181818; border-color: rgba(255, 255, 255, .35); }
+
+/* phone menu: "Dark mode / Light mode" pill next to Close */
+.m-tools { display: flex; align-items: center; gap: 10px; }
+.tt-pill { gap: 10px; height: 48px; padding: 0 18px 0 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); color: #fff; font-size: 14px; }
+.tt-pill .tt-ic { position: relative; width: 18px; height: 18px; }
+.tt-pill .tt-ic + .tt-ic { margin-left: -28px; }   /* sun and moon share one slot */
+.tt-pill:active { background: rgba(255, 255, 255, .1); }
+.tt-pill:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
+
+/* Switch animation: circle wipe (View Transitions) — no default cross-fade */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* Fallback when the browser has no View Transitions: a quick colour fade */
+html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .5s ease, color .5s ease, border-color .5s ease, fill .5s ease, stroke .5s ease !important;
+}
+
+/* ==========================================================================
+   Dark tokens
+   ========================================================================== */
+html.dark {
+  color-scheme: dark;
+  --bg: #0b0b0b;
+  --ink: #ededed;
+  --dim: #9a9a9a;
+  --line: rgba(255, 255, 255, .1);
+  --grid: rgba(255, 255, 255, .055);
+}
+html.dark .page-contact { --grid: rgba(255, 255, 255, .03); }
+
+html.dark a:hover { color: #fff; }
+html.dark ::selection { background: #ededed; color: #0b0b0b; }
+
+/* ---------- Nav (desktop): becomes a light glass pill on the dark page ---------- */
+@media (min-width: 761px) {
+  html.dark .pill {
+    background: rgba(240, 240, 240, .92);
+    border-color: rgba(0, 0, 0, .08);
+    box-shadow: 0 20px 50px -18px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .6);
+  }
+  html.dark .pill .brand, html.dark .pill .brand:hover { color: #0d0d0d; }
+  html.dark .pill .logo { color: #0d0d0d; }
+  html.dark .pill .sep { background: rgba(0, 0, 0, .14); }
+  html.dark .pill .lk { color: #5a5a5a; }
+  html.dark .pill .lk:hover, html.dark .nav-work:hover > .lk, html.dark .pill .lk[aria-current="page"] { color: #0d0d0d; background: rgba(0, 0, 0, .07); }
+  html.dark .pill .cta { background: #0d0d0d; color: #fff; }
+  html.dark .pill .cta:hover { color: #fff; }
+  html.dark .pill .cta[aria-current="page"] { background: #3a3a3a; }
+}
+html.dark .nav-veil { background: rgba(11, 11, 11, .25); }
+
+/* Work popup under the nav */
+html.dark .nd-in { background: #161616; border-color: rgba(255, 255, 255, .1); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .8); }
+html.dark .nd-opt { color: #dcdcdc; }
+html.dark .nd-opt:hover, html.dark .nd-opt:focus-visible, html.dark .nd-opt.active { background: rgba(255, 255, 255, .07); color: #fff; }
+
+/* "Taking projects" chip */
+html.dark .chip { color: #bdbdbd; background: rgba(255, 255, 255, .04); }
+html.dark a.chip:hover { color: #fff; background: #181818; border-color: rgba(255, 255, 255, .35); }
+html.dark .chip b { animation-name: pulseD; }
+@keyframes pulseD { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.35); } 70% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } 100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); } }
+
+/* Mobile floating buttons: light circles with dark icons */
+@media (max-width: 760px) {
+  html.dark .pill .brand { background: #ededed; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .08); }
+  html.dark .pill .logo { color: #0d0d0d; }
+  html.dark .m-burger { background: #ededed; box-shadow: 0 12px 30px -12px rgba(0, 0, 0, .7), 0 0 0 1px rgba(0, 0, 0, .08); }
+  html.dark .m-burger i { background: #0d0d0d; }
+  html.dark .m-menu { background: #111; }
+}
+
+/* ---------- Buttons ---------- */
+html.dark .btn.solid { color: #0b0b0b; }
+html.dark .btn.solid:hover { background: #fff; color: #0b0b0b; }
+html.dark .btn.ghost { border-color: rgba(255, 255, 255, .22); background: rgba(255, 255, 255, .04); }
+html.dark .btn.ghost:hover { border-color: rgba(255, 255, 255, .6); color: #fff; }
+
+/* ---------- Section heads / shared text ---------- */
+html.dark .eyebrow::before { background: #555; }
+html.dark .label { color: #bdbdbd; background: #141414; }
+html.dark .h2 .serif { color: #9d9d9d; }
+
+/* Page loader stays black in dark mode (seamless on a dark page) */
+html.dark .loader { background: #000; }
+
+/* ---------- Footer ---------- */
+html.dark .soc a { color: #bdbdbd; }
+html.dark .soc a:hover { color: #fff; }
+html.dark .copy { color: #8a8a8a; }
+html.dark .copy a { color: #bdbdbd; }
+html.dark .copy a:hover { color: #fff; }
+html.dark .wordmark .word {
+  color: #6a6a6a;
+  background: linear-gradient(180deg, #f2f2f2 0%, #b8b8b8 26%, #6e6e6e 52%, rgba(50, 50, 50, 0) 77%);
+  -webkit-background-clip: text; background-clip: text;
+}
+html.dark .wordmark .word::after {
+  background: linear-gradient(100deg, transparent 0%, transparent 42%, rgba(255, 255, 255, .7) 50%, transparent 58%, transparent 100%);
+  background-size: 250% 100%; background-position: 130% 0;
+  -webkit-background-clip: text; background-clip: text;
+}
+
+/* ==========================================================================
+   Home
+   ========================================================================== */
+html.dark .h1 .serif { color: #b5b5b5; }
+html.dark .lede { color: #a5a5a5; }
+
+/* Circuit boards (showreel + "Start a project") */
+html.dark .reel-board { --trace: rgba(255, 255, 255, .2); }
+html.dark .cta-board { --trace: rgba(255, 255, 255, .2); --trace-live: rgba(255, 255, 255, .38); }
+html.dark .pcb .via       { stroke: rgba(255, 255, 255, .45); }
+html.dark .pcb .via-in    { fill: rgba(255, 255, 255, .45); }
+html.dark .pcb .smd       { stroke: rgba(255, 255, 255, .35); }
+html.dark .pcb .smd-end   { fill: rgba(255, 255, 255, .45); }
+html.dark .pcb .ghost     { stroke: rgba(255, 255, 255, .08); }
+html.dark .pcb .ghost-via { stroke: rgba(255, 255, 255, .12); }
+html.dark .pcb .dot       { fill: rgba(255, 255, 255, .4); }
+html.dark .reel { border-color: rgba(255, 255, 255, .12); box-shadow: 0 60px 120px -50px rgba(0, 0, 0, .9); }
+html.dark .cta-btn { color: #0b0b0b; box-shadow: 0 0 0 10px var(--bg), 0 30px 60px -25px rgba(0, 0, 0, .9); }
+html.dark .cta-btn:hover { color: #0b0b0b; background: #fff; }
+
+/* Marquee */
+html.dark .marq { background: rgba(11, 11, 11, .75); }
+html.dark .track span { color: #ececec; }
+html.dark .track em { color: #8a8a8a; }
+html.dark .track .dia { border-color: #666; }
+
+/* Work accordion + sound switch */
+html.dark .panel { border-color: rgba(255, 255, 255, .1); }
+html.dark .acc-snd { color: #0b0b0b; }
+html.dark .acc-snd[aria-pressed="true"] { background: transparent; color: #ededed; border-color: #ededed; }
+html.dark .snd[aria-pressed="true"] { color: #0b0b0b; }
+
+/* Services cards */
+html.dark .card { background: #141414; border-color: rgba(255, 255, 255, .08); }
+html.dark .card::before { background: radial-gradient(500px circle at 0% 0%, rgba(255, 255, 255, .05), transparent 50%); }
+html.dark .card:hover { border-color: rgba(255, 255, 255, .25); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8); }
+html.dark .card .n { color: #8a8a8a; }
+html.dark .card .orb { border-color: rgba(255, 255, 255, .25); }
+html.dark .card:hover .orb i { background: #0b0b0b; }
+html.dark .card hr { border-top-color: rgba(255, 255, 255, .15); }
+html.dark .card li { color: #c8c8c8; }
+html.dark .card li::before { border-color: #8a8a8a; }
+
+/* Process */
+html.dark .proc-line { background: rgba(255, 255, 255, .14); }
+html.dark .step .k { color: #8a8a8a; }
+
+/* FAQ */
+html.dark .q { background: #141414; border-color: rgba(255, 255, 255, .08); }
+html.dark .q:hover, html.dark .q:focus-within, html.dark .q.open { border-color: rgba(255, 255, 255, .25); box-shadow: 0 20px 50px -30px rgba(0, 0, 0, .8); }
+html.dark .q .pm::before, html.dark .q .pm::after { background: #cfcfcf; }
+
+/* Contact CTA */
+html.dark .big .serif { color: #a5a5a5; }
+
+/* ==========================================================================
+   Work page
+   ========================================================================== */
+html.dark .pg-title .serif { color: #b5b5b5; }
+html.dark .fchip { border-color: rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .04); color: #cfcfcf; }
+html.dark .fchip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #0b0b0b; }
+html.dark .media { border-color: rgba(255, 255, 255, .08); }
+html.dark .media .cpt { color: #0b0b0b; }
+html.dark .cta-band h2 .serif { color: #a5a5a5; }
+html.dark .cat-note p { color: #a5a5a5; }
+
+/* ==========================================================================
+   Contact page
+   ========================================================================== */
+html.dark .ct-info { border-color: rgba(255, 255, 255, .14); }
+html.dark .ct-form { background: #121212; border-color: rgba(255, 255, 255, .08); box-shadow: 0 40px 80px -50px rgba(0, 0, 0, .9); }
+html.dark .ik { color: #8a8a8a; }
+html.dark .mailbig { border-bottom-color: rgba(255, 255, 255, .25); }
+html.dark .copy-btn { border-color: rgba(255, 255, 255, .15); color: #cfcfcf; background: rgba(255, 255, 255, .04); }
+html.dark .copy-btn.ok { background: var(--ink); border-color: var(--ink); color: #0b0b0b; }
+
+html.dark .fld label, html.dark .fld .lb { color: #c8c8c8; }
+html.dark .fld input, html.dark .fld select { border-color: rgba(255, 255, 255, .12); }
+html.dark .fld input::placeholder { color: #6f6f6f; }
+html.dark .fld input:focus, html.dark .fld select:focus { background: #0f0f0f; box-shadow: 0 0 0 4px rgba(255, 255, 255, .06); }
+html.dark .fld input.bad { border-color: #ff6b7a; box-shadow: 0 0 0 4px rgba(255, 107, 122, .12); }
+html.dark .fhint, html.dark .form-err { color: #ff8a96; }
+
+html.dark .chip2 { border-color: rgba(255, 255, 255, .14); color: #cfcfcf; }
+html.dark .chip2[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #0b0b0b; }
+html.dark .chip2[aria-pressed="true"] i { background: #0b0b0b; }
+
+html.dark .send { border-top-color: rgba(255, 255, 255, .16); }
+html.dark .send p { color: #8a8a8a; }
+html.dark .after { border-color: rgba(255, 255, 255, .08); }
+html.dark .after p { color: #b0b0b0; }
+html.dark .after .tick { border-color: rgba(255, 255, 255, .2); }
+html.dark .after.sent { border-color: var(--ink); }
+html.dark .after.sent p, html.dark .after.sent b { color: #0b0b0b; }
+html.dark .after.sent .tick { background: #0b0b0b; color: #ededed; border-color: #0b0b0b; }
+
+/* Country picker */
+html.dark .cc-btn { border-color: rgba(255, 255, 255, .12); }
+html.dark .cc-btn:hover { border-color: rgba(255, 255, 255, .3); }
+html.dark .cc-btn:focus-visible, html.dark .cc.open .cc-btn { background: #0f0f0f; box-shadow: 0 0 0 4px rgba(255, 255, 255, .06); }
+html.dark .cc-pop { background: #161616; border-color: rgba(255, 255, 255, .1); box-shadow: 0 30px 70px -30px rgba(0, 0, 0, .85); }
+html.dark .cc-search { border-color: rgba(255, 255, 255, .1); color: #8a8a8a; }
+html.dark .cc-search input::placeholder { color: #6f6f6f; }
+html.dark .cc-list { scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+html.dark .cc-list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); }
+html.dark .cc-opt { color: #dcdcdc; }
+html.dark .cc-opt .c { color: #8a8a8a; }
+html.dark .cc-opt.active { background: rgba(255, 255, 255, .07); }
+
+/* "Prefer to talk first?" card flips to light */
+html.dark .talk-card { background: #ededed; color: #0d0d0d; box-shadow: 0 50px 100px -50px rgba(0, 0, 0, .9); }
+html.dark .talk-card::before { background-image: linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px); }
+html.dark .talk-card::after { background: radial-gradient(closest-side, rgba(0, 0, 0, .06), transparent); }
+html.dark .talk .eyebrow { color: #666; }
+html.dark .talk .eyebrow::before { background: #999; }
+html.dark .talk-h .serif { color: #5f5f5f; }
+html.dark .talk-ig { background: #0d0d0d; color: #f2f2f2; }
+html.dark .talk-ig:hover { color: #f2f2f2; box-shadow: 0 20px 50px -20px rgba(0, 0, 0, .5); }
+html.dark .talk-ig .ig { background: #f2f2f2; color: #0d0d0d; }
+html.dark .talk-ig .tx small { color: #9a9a9a; }
+
+/* Toast stays dark; its tick needs dark ink */
+html.dark .toast { border-color: rgba(255, 255, 255, .16); }
+html.dark .toast-tick { color: #0b0b0b; }
