@@ -332,3 +332,4 @@
 
 .reel .meta .cpt-sm { color: #8a8a8a; }
 
+@media (max-width: 760px) { .meta { top: 16px; } .meta.l { left: 18px; } }

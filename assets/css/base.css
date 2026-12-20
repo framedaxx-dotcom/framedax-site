@@ -484,3 +484,5 @@ a.chip:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 /* Video tiles appear quicker than text reveals */
 .js .tile[data-reveal], .js .acc[data-reveal] { --appear: .6s; }
 .js .tile[data-reveal]:not(.is-in), .js .acc[data-reveal]:not(.is-in) { filter: blur(4px); transform: translate3d(0, 16px, 0); }
+/* No volume slider on phone-sized screens, ever */
+@media (max-width: 760px) { .vpop { display: none !important; } }

@@ -102,7 +102,7 @@
   function syncThemeUI() {
     var dark = isDark();
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? '#0b0b0b' : '#fafafa');
+    if (meta) meta.setAttribute('content', dark ? '#000000' : '#fafafa');
     Array.prototype.forEach.call(document.querySelectorAll('[data-theme-toggle]'), function (b) {
       b.setAttribute('aria-pressed', String(dark));
       b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
@@ -517,12 +517,14 @@
 
   var VOL_BTNS = '[data-snd], [data-mute], [data-vp="mute"], #acc-snd';
   function buildVolumePop() {
+    // phones/tablets: no hover, and iPhones ignore web volume anyway → no slider
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
     var pop = document.createElement('div');
     pop.className = 'vpop';
     pop.setAttribute('role', 'group');
     pop.innerHTML = '<input type="range" min="0" max="1" step="0.01" aria-label="Volume"><span class="vpct"></span>';
     var input = pop.querySelector('input'), pct = pop.querySelector('.vpct');
-    var anchor = null, hideT = null;
+    var anchor = null, hideT = null, showT = null;
     function paint() {
       input.value = volLevel;
       pop.style.setProperty('--v', Math.round(volLevel * 100) + '%');
@@ -549,6 +551,7 @@
       pop.classList.toggle('below', !above);
     }
     function show(btn) {
+      if (window.innerWidth <= 760) return;   // never on phone-sized screens
       clearTimeout(hideT);
       anchor = btn;
       paint();
@@ -556,19 +559,25 @@
       pop.classList.add('on');
     }
     function hideSoon(ms) {
+      clearTimeout(showT);
       clearTimeout(hideT);
       hideT = setTimeout(function () { pop.classList.remove('on'); anchor = null; }, ms || 220);
     }
+    // appears after resting on the button for 0.15s
     document.addEventListener('mouseover', function (e) {
       var b = e.target.closest && e.target.closest(VOL_BTNS);
-      if (b) show(b);
+      if (!b) return;
+      clearTimeout(hideT);
+      if (anchor === b && pop.classList.contains('on')) return;
+      clearTimeout(showT);
+      showT = setTimeout(function () { show(b); }, 150);
     });
     document.addEventListener('mouseout', function (e) {
       var b = e.target.closest && e.target.closest(VOL_BTNS);
-      if (b && !(e.relatedTarget && (b.contains(e.relatedTarget) || pop.contains(e.relatedTarget)))) hideSoon();
+      if (b && !(e.relatedTarget && (b.contains(e.relatedTarget) || pop.contains(e.relatedTarget)))) hideSoon(120);
     });
     pop.addEventListener('mouseenter', function () { clearTimeout(hideT); });
-    pop.addEventListener('mouseleave', function () { hideSoon(); });
+    pop.addEventListener('mouseleave', function () { hideSoon(120); });
     // keyboard: focusing a sound button shows it too
     document.addEventListener('focusin', function (e) {
       var b = e.target.closest && e.target.closest(VOL_BTNS);

@@ -179,6 +179,16 @@
       });
     }
 
+    // scroll away from the showreel → its sound switches off
+    if (video && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var fs = document.fullscreenElement || document.webkitFullscreenElement;
+          if (e.intersectionRatio < 0.25 && !video.muted && !fs) video.muted = true;
+        });
+      }, { threshold: 0.25 }).observe(reel);
+    }
+
     var fsBtn = reel.querySelector('[data-fullscreen]');
     // Fullscreen the whole player (not the bare <video>) so our own controls stay —
     // same as the Work viewer. iPhone Safari only allows its own player.
