@@ -333,3 +333,9 @@
 .reel .meta .cpt-sm { color: #8a8a8a; }
 
 @media (max-width: 760px) { .meta { top: 16px; } .meta.l { left: 18px; } }
+
+/* Hero: the intro + buttons hug the right edge (lines up with "Taking projects") */
+@media (min-width: 981px) {
+  .hero-row > .enter { justify-self: end; width: min(100%, 460px); }
+  .hero-row > .enter .lede { max-width: none; }
+}

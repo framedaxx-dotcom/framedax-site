@@ -454,25 +454,51 @@
     });
     (function raf(time) { lenis.raf(time); requestAnimationFrame(raf); })(performance.now());
 
-    // Same-page #anchors glide with Lenis instead of jumping
-    document.addEventListener('click', function (e) {
-      var a = e.target.closest && e.target.closest('a[href*="#"]');
-      if (!a || e.defaultPrevented) return;
-      var url = new URL(a.href, location.href);
-      if (normalise(url.pathname) !== normalise(location.pathname) || !url.hash) return;
-      var target = url.hash === '#top' ? 0 : document.querySelector(url.hash);
-      if (target === null) return;
-      e.preventDefault();
-      lenis.scrollTo(target, { offset: -96, duration: 1.4 });
-      history.replaceState(null, '', url.hash);
-    });
-
-    // Arriving at work.html#something from another page
-    if (location.hash && location.hash.length > 1) {
-      var t = document.querySelector(location.hash);
-      if (t) setTimeout(function () { lenis.scrollTo(t, { offset: -96, immediate: true }); }, 50);
-    }
   }
+
+  /* ---------- Section links without "#" in the address bar ----------
+     Clicking Process / FAQ etc. glides to the section and keeps the URL clean
+     (framedax.com, not framedax.com/#process). Works with or without Lenis. */
+  function scrollToEl(t, instant) {
+    if (lenis) { lenis.scrollTo(t, { offset: -96, duration: 1.4, immediate: !!instant }); return; }
+    var y = t === 0 ? 0 : t.getBoundingClientRect().top + window.pageYOffset - 96;
+    window.scrollTo({ top: y, behavior: instant ? 'auto' : 'smooth' });
+  }
+  function cleanUrl() {
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var url = new URL(a.href, location.href);
+    if (normalise(url.pathname) !== normalise(location.pathname) || !url.hash) return;
+    var target = url.hash === '#top' ? 0 : document.querySelector(url.hash);
+    if (target === null) return;
+    e.preventDefault();
+    scrollToEl(target);
+    cleanUrl();
+  });
+  // Arriving from another page (e.g. /work → home#faq): scroll there, then drop the "#faq"
+  window.addEventListener('load', function () {
+    if (!location.hash || location.hash.length < 2) return;
+    var t = null;
+    try { t = document.querySelector(location.hash); } catch (err) {}
+    if (t) setTimeout(function () { scrollToEl(t, true); cleanUrl(); }, 80);
+    else cleanUrl();
+  });
+
+  /* Light preview version of a clip for grids/cards (assets/video/preview/…);
+     the full-quality file plays in the viewer and showreel. If a preview is
+     missing, the video falls back to the full file by itself. */
+  function previewSrc(p) {
+    if (!p || !p.video) return '';
+    return p.preview || p.video.replace('assets/video/', 'assets/video/preview/');
+  }
+  document.addEventListener('error', function (e) {
+    var v = e.target;
+    if (!v || v.tagName !== 'VIDEO' || !v.dataset || !v.dataset.full) return;
+    if (v.getAttribute('src') !== v.dataset.full) { v.setAttribute('src', v.dataset.full); v.load(); }
+  }, true);
 
   /* ---------- 3. Helpers ---------- */
   function esc(s) {
@@ -628,6 +654,7 @@
 
   window.framedax = {
     setTheme: setTheme,
+    previewSrc: previewSrc,
     getVol: getVol,
     isDark: isDark,
     reveal: reveal, esc: esc, reduceMotion: reduceMotion, onScroll: onScroll,

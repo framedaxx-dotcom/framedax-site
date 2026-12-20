@@ -20,7 +20,7 @@
     box.innerHTML = list.map(function (p, i) {
       var no = (i < 9 ? '0' : '') + (i + 1);
       var media = p.video
-        ? '<video src="' + fx.esc(p.video) + '"' + (p.poster ? ' poster="' + fx.esc(p.poster) + '"' : '') + ' muted loop playsinline preload="metadata" data-autoplay></video>'
+        ? '<video src="' + fx.esc(fx.previewSrc(p)) + '" data-full="' + fx.esc(p.video) + '"' + (p.poster ? ' poster="' + fx.esc(p.poster) + '"' : '') + ' muted loop playsinline preload="metadata" data-autoplay></video>'
         : '<div class="art ' + ART[i % ART.length] + '"></div><div class="ph">[ Clip ' + no + ' ]</div>';
       return '<a class="panel" href="work.html" aria-label="' + fx.esc(p.title + ' — ' + p.type) + '">' +
         media + '<div class="shade"></div>' +
@@ -534,6 +534,7 @@
      from 90% to 100% as it scrolls into place. */
   function buildScrollMotion() {
     if (fx.reduceMotion) return;
+    if (window.matchMedia('(max-width: 760px), (hover: none)').matches) return;   // phones: skip the scroll-linked scaling (smoother scrolling)
     var row = document.querySelector('.hero-row');
     var stage = document.querySelector('.reel-stage');
     var vh = window.innerHeight;

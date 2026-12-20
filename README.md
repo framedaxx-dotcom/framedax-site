@@ -83,3 +83,9 @@ npx serve .
 2. Cloudflare dashboard → Workers & Pages → Create → Pages → connect the repo.
 3. Build command: *(none)*. Output directory: `/` (the repo root).
 4. Videos over 25 MB: upload to an R2 bucket with public access, and use those URLs in `projects.js` and for the showreel.
+
+## Videos: full + preview
+Every clip exists twice:
+- `assets/video/<name>.mp4` — full quality (plays in the viewer and the showreel)
+- `assets/video/preview/<name>.mp4` — light 720p copy (plays in the Work grid and home cards)
+If a preview is missing, the site falls back to the full file automatically.

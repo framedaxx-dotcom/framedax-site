@@ -148,14 +148,52 @@
         btn.focus();
       }
 
+      // Phones: the list opens as a sheet over the page (with a dimmed backdrop)
+      // instead of a small dropdown squeezed under the field
+      var pop = wrap.querySelector('.cc-pop'), backdrop = null, sheet = false;
+      function sheetOn() {
+        if (window.innerWidth > 760 || !pop) return;
+        if (!backdrop) {
+          backdrop = document.createElement('div');
+          backdrop.className = 'cc-backdrop';
+          backdrop.addEventListener('click', function () { close(); });
+          document.body.appendChild(backdrop);
+        }
+        if (!pop.querySelector('.cc-head')) {
+          var head = document.createElement('div');
+          head.className = 'cc-head';
+          head.innerHTML = '<span class="cc-grab" aria-hidden="true"></span><b>Country code</b>' +
+            '<button type="button" class="cc-x" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
+          head.querySelector('.cc-x').addEventListener('click', function () { close(); btn.focus(); });
+          pop.insertBefore(head, pop.firstChild);
+        }
+        document.body.appendChild(pop);
+        pop.classList.add('cc-sheet');
+        sheet = true;
+        requestAnimationFrame(function () { pop.classList.add('is-open'); backdrop.classList.add('on'); });
+        if (fx.stopScroll) fx.stopScroll();
+        document.documentElement.style.overflow = 'hidden';
+      }
+      function sheetOff() {
+        if (!sheet) return;
+        sheet = false;
+        pop.classList.remove('is-open');
+        if (backdrop) backdrop.classList.remove('on');
+        document.documentElement.style.overflow = '';
+        if (fx.startScroll) fx.startScroll();
+        setTimeout(function () { if (!sheet) { pop.classList.remove('cc-sheet'); wrap.appendChild(pop); } }, 300);
+      }
+
       function open() {
+        sheetOn();
         wrap.classList.add('open');
         btn.setAttribute('aria-expanded', 'true');
         input.value = '';
         render('');
-        setTimeout(function () { input.focus(); }, 30);
+        if (!sheet) setTimeout(function () { input.focus(); }, 30);   // phones: don't pop the keyboard over the list straight away
       }
       function close() {
+        sheetOff();
         wrap.classList.remove('open');
         btn.setAttribute('aria-expanded', 'false');
       }
@@ -178,7 +216,7 @@
         if (li) choose(+li.getAttribute('data-i'));
       });
       document.addEventListener('mousedown', function (e) {
-        if (wrap.classList.contains('open') && !wrap.contains(e.target)) close();
+        if (wrap.classList.contains('open') && !wrap.contains(e.target) && !(pop && pop.contains(e.target)) && !(backdrop && backdrop.contains(e.target))) close();
       });
 
       syncButton();

@@ -27,7 +27,8 @@
 
   function mediaHtml(p, autoplayOnHover) {
     if (p.video) {
-      return '<video src="' + fx.esc(p.video) + '"' + (p.poster ? ' poster="' + fx.esc(p.poster) + '"' : '') +
+      var src = autoplayOnHover ? fx.previewSrc(p) : p.video;
+      return '<video src="' + fx.esc(src) + '" data-full="' + fx.esc(p.video) + '"' + (p.poster ? ' poster="' + fx.esc(p.poster) + '"' : '') +
         ' muted loop playsinline preload="metadata"' + (autoplayOnHover ? ' data-autoplay' : '') + '></video>' +
         (autoplayOnHover ? SND : '');
     }
@@ -75,7 +76,6 @@
       '<button class="tbtn" type="button" data-open="' + p.idx + '" aria-label="Open ' + fx.esc(p.title) + '">' +
       '<div class="media" style="aspect-ratio:' + fx.esc(p.ratio || '16 / 9') + '">' + mediaHtml(p, true) +
       '<span class="len">' + fx.esc(p.length) + '</span>' +
-      (p.mark ? '<span class="wmk">' + fx.esc(p.mark) + '</span>' : '') +
       '</div>' +
       '<div class="tmeta"><h3>' + fx.esc(p.title) + '</h3><span>' + fx.esc(p.type) + '</span></div>' +
       '</button></article>';
@@ -206,13 +206,15 @@
     var r = 1 / ratioNum(p.ratio);
     els.mVid.style.aspectRatio = String(p.ratio || '16 / 9');
     els.mVid.style.setProperty('--r', r.toFixed(4));
+    // the whole viewer (kicker, close, info) takes the video's width so the text lines up under it
+    var box = els.mVid.closest('.mbox'); if (box) { box.style.setProperty('--r', r.toFixed(4)); box.classList.toggle('is-wide', r > 1.25); }   // wide (16:9) vs square/4:3 info layout
     els.mType.textContent = p.type;
     els.mTools.textContent = p.tools + (p.mark ? ' · ' + p.mark : '');
     els.mLen.textContent = p.length;
     var prev = els.mVid.querySelector('video');
     if (prev) prev.pause();
     els.mVid.innerHTML = p.video
-      ? '<video src="' + fx.esc(p.video) + '"' + (p.poster ? ' poster="' + fx.esc(p.poster) + '"' : '') + ' autoplay playsinline></video>' + PLAYER_UI
+      ? '<video src="' + fx.esc(p.video) + '"' + (p.poster ? ' poster="' + fx.esc(p.poster) + '"' : '') + ' autoplay loop playsinline></video>' + PLAYER_UI
       : '<div class="art ' + p.art + '"></div><div class="ph">[ Clip ' + p.no + ' — full video plays here, 16:9 ]</div>';
     wirePlayer(els.mVid);
     els.mNext.hidden = !next || next.idx === idx;

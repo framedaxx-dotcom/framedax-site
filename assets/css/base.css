@@ -486,3 +486,16 @@ a.chip:focus-visible { outline: 1px solid var(--ink); outline-offset: 3px; }
 .js .tile[data-reveal]:not(.is-in), .js .acc[data-reveal]:not(.is-in) { filter: blur(4px); transform: translate3d(0, 16px, 0); }
 /* No volume slider on phone-sized screens, ever */
 @media (max-width: 760px) { .vpop { display: none !important; } }
+
+/* ---------- Phones: lighter effects for smooth scrolling ----------
+   Blur filters and glass (backdrop-filter) over playing videos are the most
+   expensive things a phone can paint, so they're swapped for plain fades. */
+@media (max-width: 760px), (hover: none) {
+  .js [data-reveal]:not(.is-in) { filter: none; transform: translate3d(0, 18px, 0); }
+  .js [data-reveal] { transition: opacity .5s var(--ease-out), transform .6s var(--ease-out); }
+  .snd, .media .wmk, .toast, .vpop, .modal, .down-pop {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .snd { background: rgba(13, 13, 13, .72); filter: none; }
+  .js .tile[data-reveal]:not(.is-in), .js .acc[data-reveal]:not(.is-in) { filter: none; }
+}

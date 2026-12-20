@@ -58,7 +58,7 @@
 .other { margin-top: 10px; display: none; }
 .other.show { display: block; animation: enter var(--appear) var(--ease) both; }
 
-.send { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; margin-top: 8px; padding-top: 24px; border-top: 1px dashed rgba(0, 0, 0, .18); }
+.send { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 16px; margin-top: 8px; padding-top: 24px; border-top: 1px dashed rgba(0, 0, 0, .18); }
 .send p { margin: 0; font-size: 13px; color: #666; max-width: 280px; }
 .send .btn { border: 0; cursor: pointer; }
 
@@ -208,3 +208,25 @@ html.dark .down-ig:hover { border-color: rgba(255, 255, 255, .3); }
 .down-ig:hover .ar { transform: translate(3px, -3px); }
 .down-ig:focus-visible, .down-x:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 html.dark .down-ic { color: #ff8a96; background: rgba(255, 107, 122, .12); }
+
+/* Country picker on phones: bottom sheet that slides up */
+.cc-head { display: none; }
+.cc-backdrop { position: fixed; inset: 0; z-index: 10065; background: rgba(0, 0, 0, .55); opacity: 0; pointer-events: none; transition: opacity .3s var(--ease-out); }
+.cc-backdrop.on { opacity: 1; pointer-events: auto; }
+.cc-pop.cc-sheet {
+  position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 10070;
+  width: auto; height: 78vh; height: 78dvh; display: flex; flex-direction: column;
+  padding: 6px 14px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0; border-bottom: 0;
+  opacity: 1; filter: none; transform: translateY(100%); visibility: hidden;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .45s;
+}
+.cc-pop.cc-sheet.is-open { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.cc-sheet .cc-head { display: grid; grid-template-columns: 36px 1fr 36px; align-items: center; padding: 0 0 10px; position: relative; }
+.cc-sheet .cc-grab { position: absolute; top: 2px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: rgba(128, 128, 128, .35); }
+.cc-sheet .cc-head b { grid-column: 2; text-align: center; font-size: 15px; font-weight: 500; padding-top: 18px; }
+.cc-sheet .cc-x { grid-column: 3; margin-top: 14px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(128, 128, 128, .3); background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer; }
+.cc-sheet .cc-search { flex: none; height: 48px; }
+.cc-sheet .cc-search input { font-size: 16px; }   /* 16px+ stops iPhone zooming in */
+.cc-sheet .cc-list { flex: 1; min-height: 0; max-height: none; }
+.cc-sheet .cc-opt { height: 48px; font-size: 15px; }
