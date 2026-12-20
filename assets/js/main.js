@@ -492,7 +492,7 @@
      missing, the video falls back to the full file by itself. */
   function previewSrc(p) {
     if (!p || !p.video) return '';
-    return p.preview || p.video.replace('assets/video/', 'assets/video/preview/');
+    return p.preview || p.video;   // originals everywhere (set p.preview in projects.js to use a lighter grid copy)
   }
   document.addEventListener('error', function (e) {
     var v = e.target;
